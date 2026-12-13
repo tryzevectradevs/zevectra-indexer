@@ -9,7 +9,8 @@
   "scripts": {
     "test": "node --test",
     "start": "node src/cli.js",
-    "read": "node src/read-cli.js"
+    "read": "node src/read-cli.js",
+    "reconcile": "node src/reconcile-cli.js"
   },
   "dependencies": {
     "viem": "2.23.0"
