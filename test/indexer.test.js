@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {config,scan,json} from '../src/index.js';
+const env={RPC_URL:'https://example.com',CHAIN_ID:'99901',LEDGER_ADDRESS:'0x0000000000000000000000000000000000000001',FROM_BLOCK:'1',TO_BLOCK:'600',CONFIRMATIONS:'20'};
+test('config rejects reversed range',()=>assert.throws(()=>config({...env,FROM_BLOCK:'601'})));
+test('checks chain and pages bounded windows',async()=>{const c=config(env),calls=[];const client={getChainId:async()=>99901,getBlockNumber:async()=>1000n,getBytecode:async()=>'0x01',getLogs:async x=>{calls.push([x.fromBlock,x.toBlock]);return [];}};for await(const _ of scan(c,client)){}assert.deepEqual(calls,[[1n,500n],[501n,600n]]);await assert.rejects(async()=>{for await(const _ of scan(c,{...client,getChainId:async()=>1})){}},/mismatch/);assert.equal(json({n:1n}),'{"n":"1"}');});
