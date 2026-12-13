@@ -8,9 +8,15 @@
   },
   "scripts": {
     "test": "node --test",
-    "start": "node src/cli.js"
+    "start": "node src/cli.js",
+    "read": "node src/read-cli.js"
   },
   "dependencies": {
     "viem": "2.23.0"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./ledger": "./src/ledger.js",
+    "./reconcile": "./src/reconcile.js"
   }
 }
