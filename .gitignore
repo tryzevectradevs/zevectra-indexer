@@ -1,3 +1,8 @@
 node_modules/
 .env
 *.ndjson
+
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
