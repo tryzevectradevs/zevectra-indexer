@@ -4,13 +4,14 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13.0"
   },
   "scripts": {
     "test": "node --test",
     "start": "node src/cli.js",
     "read": "node src/read-cli.js",
-    "reconcile": "node src/reconcile-cli.js"
+    "reconcile": "node src/reconcile-cli.js",
+    "sync": "node src/sync-cli.js"
   },
   "dependencies": {
     "viem": "2.23.0"
@@ -18,6 +19,8 @@
   "exports": {
     ".": "./src/index.js",
     "./ledger": "./src/ledger.js",
-    "./reconcile": "./src/reconcile.js"
+    "./reconcile": "./src/reconcile.js",
+    "./checkpoint": "./src/checkpoint.js",
+    "./sync": "./src/sync.js"
   }
 }
