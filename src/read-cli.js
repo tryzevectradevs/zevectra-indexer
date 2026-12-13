@@ -1,0 +1,2 @@
+import {LedgerReader,readerConfig} from './ledger.js';import {json} from './index.js';
+try{const [kind,id]=process.argv.slice(2);if(!['pool','reservation'].includes(kind))throw new Error('usage: npm run read -- pool|reservation 0x...');const r=new LedgerReader(readerConfig(process.env));console.log(json(await r[kind](id)));}catch(e){console.error('Ledger read failed: '+e.message);process.exitCode=1;}
