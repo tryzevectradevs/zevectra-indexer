@@ -23,11 +23,13 @@ export class LedgerReader{
  constructor(config,client=createPublicClient({transport:http(config.rpcUrl,{timeout:15000,retryCount:1})})){
   this.config=config;this.client=client;
  }
- async #context(){
+ async #context(requestedBlock){
   const c=this.config,p=this.client;
   if(await p.getChainId()!==c.chainId)throw new Error('RPC chain mismatch');
   const head=await p.getBlockNumber();if(head<c.confirmations)throw new Error('insufficient confirmed history');
-  const blockNumber=head-c.confirmations;
+  const confirmed=head-c.confirmations;
+  const blockNumber=requestedBlock??confirmed;
+  if(typeof blockNumber!=='bigint'||blockNumber<0n||blockNumber>confirmed)throw new Error('requested block is not sufficiently confirmed');
   const block=await p.getBlock({blockNumber});
   if(!block.hash)throw new Error('missing block hash');
   const code=await p.getBytecode({address:c.address,blockNumber});
@@ -39,8 +41,8 @@ export class LedgerReader{
   return this.client.readContract({address:context.ledger,abi:ledgerAbi,functionName:name,args:[id],blockNumber:context.blockNumber});
  }
  async #check(context){const b=await this.client.getBlock({blockNumber:context.blockNumber});if(b.hash!==context.blockHash)throw new Error('block changed during read');}
- async pool(id){
-  const c=await this.#context();
+ async pool(id,{blockNumber}={}){
+  const c=await this.#context(blockNumber);
   const [capacity,locked,consumed,exists]=await this.#read(c,'pools',id);
   if(!exists)throw new Error('unknown pool');
   const available=await this.#read(c,'available',id);
@@ -48,8 +50,8 @@ export class LedgerReader{
   await this.#check(c);
   return {...c,poolId:id,capacity,locked,consumed,available};
  }
- async reservation(id){
-  const c=await this.#context();
+ async reservation(id,{blockNumber}={}){
+  const c=await this.#context(blockNumber);
   const [poolId,requester,amount,expiresAt,state]=await this.#read(c,'reservations',id);
   if(!states[state]||Number(state)===0)throw new Error('unknown reservation');
   const active=await this.#read(c,'verify',id);
